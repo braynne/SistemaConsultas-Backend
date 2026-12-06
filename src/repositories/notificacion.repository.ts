@@ -25,31 +25,19 @@ function baseQuery() {
 }
 
 export const notificacionRepository = {
-  findAllByDestinatarioAndTipoOrderByFechaCreacionDesc(
-    destinatarioId: number,
-    tipo: TipoNotificacion,
-  ) {
+  findAllByDestinatarioOrderByFechaCreacionDesc(destinatarioId: number) {
     return baseQuery()
-      .where(
-        and(
-          eq(notificaciones.destinatarioId, destinatarioId),
-          eq(notificaciones.tipo, tipo),
-        ),
-      )
+      .where(eq(notificaciones.destinatarioId, destinatarioId))
       .orderBy(desc(notificaciones.fechaCreacion));
   },
 
-  async countByDestinatarioAndTipoAndLeidaFalse(
-    destinatarioId: number,
-    tipo: TipoNotificacion,
-  ): Promise<number> {
+  async countByDestinatarioAndLeidaFalse(destinatarioId: number): Promise<number> {
     const rows = await db
       .select({ total: count() })
       .from(notificaciones)
       .where(
         and(
           eq(notificaciones.destinatarioId, destinatarioId),
-          eq(notificaciones.tipo, tipo),
           eq(notificaciones.leida, false),
         ),
       );

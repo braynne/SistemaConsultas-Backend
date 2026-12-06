@@ -18,9 +18,16 @@ if (!Number.isFinite(jwtExpirationMinutes) || jwtExpirationMinutes <= 0) {
   throw new Error('JWT_EXPIRATION_MINUTES debe ser un número mayor que 0.');
 }
 
-const jwtSecret = required('JWT_SECRET');
-if (jwtSecret.length < 32) {
-  throw new Error('JWT_SECRET debe tener al menos 32 caracteres para firmar con HS256.');
+const isDevelopment = process.env.NODE_ENV === 'development';
+const jwtSecretFromEnv = process.env.JWT_SECRET;
+const jwtSecret =
+  jwtSecretFromEnv && jwtSecretFromEnv.trim().length > 0
+    ? jwtSecretFromEnv.trim()
+    : isDevelopment
+      ? 'dev_only_insecure_jwt_secret_0123456789abcdef'
+      : undefined;
+if (!jwtSecret || Buffer.byteLength(jwtSecret, 'utf8') < 32) {
+  throw new Error('JWT_SECRET debe tener al menos 32 bytes (256 bits) para firmar con HS256.');
 }
 
 export const env = {

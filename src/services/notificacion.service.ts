@@ -192,15 +192,12 @@ export const notificacionService = {
   },
 
   async listarNotificaciones(usuario: UsuarioRow) {
-    const rows = await notificacionRepository.findAllByDestinatarioAndTipoOrderByFechaCreacionDesc(
-      usuario.id,
-      'COMENTARIO',
-    );
+    const rows = await notificacionRepository.findAllByDestinatarioOrderByFechaCreacionDesc(usuario.id);
     return rows.map(toNotificacionResponse);
   },
 
   async contarNotificacionesNoLeidas(usuario: UsuarioRow): Promise<number> {
-    return notificacionRepository.countByDestinatarioAndTipoAndLeidaFalse(usuario.id, 'COMENTARIO');
+    return notificacionRepository.countByDestinatarioAndLeidaFalse(usuario.id);
   },
 
   async marcarComoLeida(id: number, usuario: UsuarioRow) {
