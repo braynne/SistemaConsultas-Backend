@@ -21,6 +21,20 @@ async function registrarEvento(
   });
 }
 
+async function obtenerSolicitud(solicitudId: number): Promise<SolicitudExpandida> {
+  const solicitud = await solicitudRepository.findById(solicitudId);
+  if (!solicitud) {
+    throw new NotFoundError('Solicitud no encontrada.');
+  }
+  return solicitud;
+}
+
+function validarParticipante(solicitud: SolicitudExpandida, usuario: UsuarioRow): void {
+  if (usuario.id !== solicitud.solicitud.estudianteId && usuario.id !== solicitud.solicitud.docenteId) {
+    throw new BadRequestError('El usuario no pertenece a esta solicitud.');
+  }
+}
+
 function obtenerTipoEvento(estado: EstadoSolicitud): TipoEvento {
   switch (estado) {
     case 'RECHAZADA':
@@ -110,11 +124,9 @@ export const eventoService = {
     );
   },
 
-  async listarEventos(id: number) {
-    const solicitud = await solicitudRepository.findById(id);
-    if (!solicitud) {
-      throw new NotFoundError('Solicitud no encontrada.');
-    }
+  async listarEventos(id: number, usuario: UsuarioRow) {
+    const solicitud = await obtenerSolicitud(id);
+    validarParticipante(solicitud, usuario);
     const eventos = await eventoRepository.findAllBySolicitudOrderByFechaEventoDesc(id);
     return eventos.map(toEventoResponse);
   },

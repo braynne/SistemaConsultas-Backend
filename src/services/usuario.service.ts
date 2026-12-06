@@ -1,20 +1,40 @@
-import type { UpdateUsuarioRequest } from '../dto';
+import type { RegistroUsuarioRequest, UpdateUsuarioRequest } from '../dto';
 import { toUsuarioResponse } from '../mappers';
+import { authService } from './auth.service';
 import { programaRepository } from '../repositories/catalog.repository';
 import { usuarioRepository } from '../repositories/usuario.repository';
-import { BadRequestError, NotFoundError } from '../utils/http-error';
+import type { UsuarioRow } from '../db/schema';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/http-error';
 
 export const usuarioService = {
-  async listarUsuarios() {
-    const rows = await usuarioRepository.findAllActivoConPrograma();
-    return rows.map(toUsuarioResponse);
+  async crearUsuario(request: RegistroUsuarioRequest) {
+    return authService.crearUsuario(request);
   },
 
-  async obtenerUsuarioPorId(id: number) {
+  async listarUsuarios(usuario: UsuarioRow) {
+    const filas = await usuarioRepository.findAllActivoConPrograma();
+
+    const activos =
+      usuario.rol === 'ADMINISTRADOR'
+        ? filas
+        : filas.filter((fila) => fila.usuario.rol === 'DOCENTE');
+
+    return activos.map(toUsuarioResponse);
+  },
+
+  async obtenerUsuarioPorId(id: number, usuario: UsuarioRow) {
+    const esAdministrador = usuario.rol === 'ADMINISTRADOR';
+    const esPropioUsuario = usuario.id === id;
+
+    if (!esAdministrador && !esPropioUsuario) {
+      throw new ForbiddenError('Acceso denegado.');
+    }
+
     const row = await usuarioRepository.findByIdActivoConPrograma(id);
     if (!row) {
       throw new NotFoundError('Usuario no encontrado.');
     }
+
     return toUsuarioResponse(row);
   },
 

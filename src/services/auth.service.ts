@@ -1,11 +1,15 @@
 import { comparePassword, hashPassword } from '../config/password';
 import { generarToken } from '../config/jwt';
+import type { UsuarioRow } from '../db/schema';
 import type {
   ForgotPasswordRequest,
   LoginRequest,
+  RegistroPublicoRequest,
   RegistroUsuarioRequest,
   ResetPasswordRequest,
 } from '../dto';
+import { Rol } from '../types/enums';
+import { toUsuarioResponse } from '../mappers';
 import { programaRepository } from '../repositories/catalog.repository';
 import { passwordResetTokenRepository } from '../repositories/password-reset-token.repository';
 import { usuarioRepository } from '../repositories/usuario.repository';
@@ -14,6 +18,56 @@ import { BadRequestError, NotFoundError, UnauthorizedError } from '../utils/http
 import { emailService } from './email.service';
 
 export const authService = {
+  /**
+   * Registra un usuario nuevo. El registro publico siempre crea el rol
+   * ESTUDIANTE; el rol puede solo asignarse despues por un usuario ADMINISTRADOR.
+   */
+  async registrar(request: RegistroPublicoRequest, rol: Rol = 'ESTUDIANTE'): Promise<UsuarioRow> {
+    if (await usuarioRepository.existsByCorreoActivo(request.correo)) {
+      throw new BadRequestError('El correo ya está registrado');
+    }
+
+    if (await usuarioRepository.existsByIdentificacionActivo(request.identificacion)) {
+      throw new BadRequestError('La identificación ya está registrada.');
+    }
+
+    let programaId: number | null = null;
+    if (request.programaId !== undefined && request.programaId !== null) {
+      const programa = await programaRepository.findById(request.programaId);
+      if (!programa) {
+        throw new NotFoundError('Programa académico no encontrado');
+      }
+      programaId = programa.id;
+    }
+
+    const password = await hashPassword(request.password);
+
+    return await usuarioRepository.create({
+      identificacion: request.identificacion,
+      nombre: request.nombre,
+      apellido: request.apellido,
+      correo: request.correo,
+      password,
+      rol,
+      programaId,
+      activo: true,
+      fechaCreacion: nowTimestamp(),
+    });
+  },
+
+  async crearUsuario(request: RegistroUsuarioRequest): Promise<ReturnType<typeof toUsuarioResponse>> {
+    const usuario = await authService.registrar(request, request.rol);
+
+    const filas = await usuarioRepository.findAllActivoConPrograma();
+    const fila = filas.find((item) => item.usuario.id === usuario.id);
+
+    if (!fila) {
+      throw new NotFoundError('Usuario no encontrado.');
+    }
+
+    return toUsuarioResponse(fila);
+  },
+
   async login(request: LoginRequest) {
     const usuario = await usuarioRepository.findByCorreoActivo(request.correo);
     if (!usuario) {
@@ -35,39 +89,6 @@ export const authService = {
       rol: usuario.rol,
       tipo: 'Bearer',
     };
-  },
-
-  async registrar(request: RegistroUsuarioRequest): Promise<void> {
-    if (await usuarioRepository.existsByCorreoActivo(request.correo)) {
-      throw new BadRequestError('El correo ya está registrado');
-    }
-
-    if (await usuarioRepository.existsByIdentificacionActivo(request.identificacion)) {
-      throw new BadRequestError('La identificación ya está registrada.');
-    }
-
-    let programaId: number | null = null;
-    if (request.programaId !== undefined && request.programaId !== null) {
-      const programa = await programaRepository.findById(request.programaId);
-      if (!programa) {
-        throw new NotFoundError('Programa académico no encontrado');
-      }
-      programaId = programa.id;
-    }
-
-    const password = await hashPassword(request.password);
-
-    await usuarioRepository.create({
-      identificacion: request.identificacion,
-      nombre: request.nombre,
-      apellido: request.apellido,
-      correo: request.correo,
-      password,
-      rol: request.rol,
-      programaId,
-      activo: true,
-      fechaCreacion: nowTimestamp(),
-    });
   },
 
   async forgotPassword(request: ForgotPasswordRequest): Promise<void> {

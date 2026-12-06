@@ -65,6 +65,19 @@ function obtenerDestinatario(solicitud: SolicitudExpandida, usuarioActual: Usuar
   throw new BadRequestError('El usuario no pertenece a esta solicitud.');
 }
 
+function validarAccesoSolicitud(solicitud: SolicitudExpandida, usuario: UsuarioRow): void {
+  if (usuario.rol === 'ADMINISTRADOR') {
+    return;
+  }
+
+  if (
+    usuario.id !== solicitud.solicitud.estudianteId &&
+    usuario.id !== solicitud.solicitud.docenteId
+  ) {
+    throw new BadRequestError('El usuario no pertenece a esta solicitud.');
+  }
+}
+
 function validarEstado(solicitud: SolicitudExpandida): boolean {
   return (
     solicitud.solicitud.estado === 'EN_PROCESO' || solicitud.solicitud.estado === 'PENDIENTE'
@@ -140,8 +153,10 @@ export const solicitudService = {
     return toSolicitudResponse(solicitud);
   },
 
-  async obtenerPorId(id: number) {
-    return toSolicitudResponse(await obtenerSolicitud(id));
+  async obtenerPorId(id: number, usuario: UsuarioRow) {
+    const solicitud = await obtenerSolicitud(id);
+    validarAccesoSolicitud(solicitud, usuario);
+    return toSolicitudResponse(solicitud);
   },
 
   async listarTodas() {
@@ -151,6 +166,14 @@ export const solicitudService = {
 
   async listarMisSolicitudes(usuario: UsuarioRow) {
     const solicitudes = await solicitudRepository.findAllByEstudianteOrDocente(usuario.id);
+    return solicitudes.map(toSolicitudResponse);
+  },
+
+  async listarParaUsuario(usuario: UsuarioRow) {
+    const solicitudes =
+      usuario.rol === 'ADMINISTRADOR'
+        ? await solicitudRepository.findAll()
+        : await solicitudRepository.findAllByEstudianteOrDocente(usuario.id);
     return solicitudes.map(toSolicitudResponse);
   },
 
