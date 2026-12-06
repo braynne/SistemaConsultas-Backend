@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import type { RegistroUsuarioRequest, UpdateUsuarioRequest } from '../dto';
-import { registroUsuarioSchema, updateUsuarioSchema } from '../dto';
-import { authMiddleware } from '../middleware/auth';
-import { requireRoles } from '../middleware/roles';
-import { validate } from '../middleware/validate';
-import { usuarioService } from '../services/usuario.service';
-import type { AppEnv } from '../types/context';
-import { parseId } from '../utils/http-error';
+import type { RegistroUsuarioRequest, UpdateUsuarioRequest } from '../dto/index.js';
+import { registroUsuarioSchema, updateUsuarioSchema } from '../dto/index.js';
+import { authMiddleware } from '../middleware/auth.js';
+import { requireRoles } from '../middleware/roles.js';
+import { validate } from '../middleware/validate.js';
+import { usuarioService } from '../services/usuario.service.js';
+import type { AppEnv } from '../types/context.js';
+import { parseId } from '../utils/http-error.js';
 
 export const usuarioController = new Hono<AppEnv>();
 

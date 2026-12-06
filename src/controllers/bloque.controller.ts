@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import type { RegistroBloqueRequest, UpdateBloqueRequest } from '../dto';
-import { registroBloqueSchema, updateBloqueSchema } from '../dto';
-import { authMiddleware } from '../middleware/auth';
-import { requireRoles } from '../middleware/roles';
-import { validate } from '../middleware/validate';
-import { bloqueService } from '../services/bloque.service';
-import type { AppEnv } from '../types/context';
-import { parseId } from '../utils/http-error';
+import type { RegistroBloqueRequest, UpdateBloqueRequest } from '../dto/index.js';
+import { registroBloqueSchema, updateBloqueSchema } from '../dto/index.js';
+import { authMiddleware } from '../middleware/auth.js';
+import { requireRoles } from '../middleware/roles.js';
+import { validate } from '../middleware/validate.js';
+import { bloqueService } from '../services/bloque.service.js';
+import type { AppEnv } from '../types/context.js';
+import { parseId } from '../utils/http-error.js';
 
 export const bloqueController = new Hono<AppEnv>();
 

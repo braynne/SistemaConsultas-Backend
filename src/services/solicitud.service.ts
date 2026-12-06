@@ -1,24 +1,24 @@
-import type { UsuarioRow } from '../db/schema';
+import type { UsuarioRow } from '../db/schema.js';
 import type {
   AsignarRecursoFisicoRequest,
   CambiarEstadoSolicitudRequest,
   ReasignarDocenteRequest,
   RegistroSolicitudRequest,
   UpdateSolicitudRequest,
-} from '../dto';
-import { toSolicitudResponse, type SolicitudExpandida } from '../mappers';
+} from '../dto/index.js';
+import { toSolicitudResponse, type SolicitudExpandida } from '../mappers/index.js';
 import {
   moduloRepository,
   recursoFisicoRepository,
-} from '../repositories/catalog.repository';
-import { solicitudRepository } from '../repositories/solicitud.repository';
-import { usuarioRepository } from '../repositories/usuario.repository';
-import type { EstadoSolicitud } from '../types/enums';
-import { normalizeDate, normalizeTime, nowTimestamp, todayDate } from '../utils/date';
-import { BadRequestError, NotFoundError } from '../utils/http-error';
-import { generarNumeroConsulta } from '../utils/numeroConsulta';
-import { eventoService } from './evento.service';
-import { notificacionService } from './notificacion.service';
+} from '../repositories/catalog.repository.js';
+import { solicitudRepository } from '../repositories/solicitud.repository.js';
+import { usuarioRepository } from '../repositories/usuario.repository.js';
+import type { EstadoSolicitud } from '../types/enums.js';
+import { normalizeDate, normalizeTime, nowTimestamp, todayDate } from '../utils/date.js';
+import { BadRequestError, NotFoundError } from '../utils/http-error.js';
+import { generarNumeroConsulta } from '../utils/numeroConsulta.js';
+import { eventoService } from './evento.service.js';
+import { notificacionService } from './notificacion.service.js';
 
 async function obtenerSolicitud(id: number): Promise<SolicitudExpandida> {
   const solicitud = await solicitudRepository.findById(id);

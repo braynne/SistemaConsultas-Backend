@@ -18,7 +18,7 @@ import {
   TIPOS_EVENTO,
   TIPOS_NOTIFICACION,
   TIPOS_RECURSO_FISICO,
-} from '../types/enums';
+} from '../types/enums.js';
 
 export const rolEnum = pgEnum('rol', [...ROLES]);
 export const estadoSolicitudEnum = pgEnum('estado_solicitud', [...ESTADOS_SOLICITUD]);

@@ -1,7 +1,7 @@
 import { createMiddleware } from 'hono/factory';
-import { Rol } from '../types/enums';
-import type { AppEnv } from '../types/context';
-import { ForbiddenError, UnauthorizedError } from '../utils/http-error';
+import { Rol } from '../types/enums.js';
+import type { AppEnv } from '../types/context.js';
+import { ForbiddenError, UnauthorizedError } from '../utils/http-error.js';
 
 /**
  * Middleware que exige que el usuario autenticado tenga uno de los roles indicados.

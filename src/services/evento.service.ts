@@ -1,10 +1,10 @@
-import type { UsuarioRow } from '../db/schema';
-import { toEventoResponse, type SolicitudExpandida } from '../mappers';
-import { eventoRepository } from '../repositories/evento.repository';
-import { solicitudRepository } from '../repositories/solicitud.repository';
-import type { EstadoSolicitud, TipoEvento } from '../types/enums';
-import { nowTimestamp, toLocalTimeString } from '../utils/date';
-import { BadRequestError, NotFoundError } from '../utils/http-error';
+import type { UsuarioRow } from '../db/schema.js';
+import { toEventoResponse, type SolicitudExpandida } from '../mappers/index.js';
+import { eventoRepository } from '../repositories/evento.repository.js';
+import { solicitudRepository } from '../repositories/solicitud.repository.js';
+import type { EstadoSolicitud, TipoEvento } from '../types/enums.js';
+import { nowTimestamp, toLocalTimeString } from '../utils/date.js';
+import { BadRequestError, NotFoundError } from '../utils/http-error.js';
 
 async function registrarEvento(
   solicitudId: number,

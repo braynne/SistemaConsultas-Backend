@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import type { RegistroSedeRequest, UpdateSedeRequest } from '../dto';
-import { registroSedeSchema, updateSedeSchema } from '../dto';
-import { authMiddleware } from '../middleware/auth';
-import { requireRoles } from '../middleware/roles';
-import { validate } from '../middleware/validate';
-import { sedeService } from '../services/sede.service';
-import type { AppEnv } from '../types/context';
-import { parseId } from '../utils/http-error';
+import type { RegistroSedeRequest, UpdateSedeRequest } from '../dto/index.js';
+import { registroSedeSchema, updateSedeSchema } from '../dto/index.js';
+import { authMiddleware } from '../middleware/auth.js';
+import { requireRoles } from '../middleware/roles.js';
+import { validate } from '../middleware/validate.js';
+import { sedeService } from '../services/sede.service.js';
+import type { AppEnv } from '../types/context.js';
+import { parseId } from '../utils/http-error.js';
 
 export const sedeController = new Hono<AppEnv>();
 

@@ -4,7 +4,7 @@ import {
   PRIORIDADES_SOLICITUD,
   ROLES,
   TIPOS_RECURSO_FISICO,
-} from '../types/enums';
+} from '../types/enums.js';
 
 function requiredText(requiredMessage: string, max?: number, maxMessage?: string) {
   let schema = z.string({

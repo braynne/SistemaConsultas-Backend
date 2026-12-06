@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
-import { pool } from './index';
-import { usuarioRepository } from '../repositories/usuario.repository';
+import { pool } from './index.js';
+import { usuarioRepository } from '../repositories/usuario.repository.js';
 
 const CORREO_ADMIN = 'admin@test.com';
 const PASSWORD_ADMIN = 'Admin1234';

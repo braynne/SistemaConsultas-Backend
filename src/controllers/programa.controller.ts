@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import type { RegistroProgramaRequest, UpdateProgramaRequest } from '../dto';
-import { registroProgramaSchema, updateProgramaSchema } from '../dto';
-import { authMiddleware } from '../middleware/auth';
-import { requireRoles } from '../middleware/roles';
-import { validate } from '../middleware/validate';
-import { programaService } from '../services/programa.service';
-import type { AppEnv } from '../types/context';
-import { parseId } from '../utils/http-error';
+import type { RegistroProgramaRequest, UpdateProgramaRequest } from '../dto/index.js';
+import { registroProgramaSchema, updateProgramaSchema } from '../dto/index.js';
+import { authMiddleware } from '../middleware/auth.js';
+import { requireRoles } from '../middleware/roles.js';
+import { validate } from '../middleware/validate.js';
+import { programaService } from '../services/programa.service.js';
+import type { AppEnv } from '../types/context.js';
+import { parseId } from '../utils/http-error.js';
 
 export const programaController = new Hono<AppEnv>();
 

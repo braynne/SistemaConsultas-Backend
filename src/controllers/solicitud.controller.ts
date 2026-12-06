@@ -5,21 +5,21 @@ import type {
   ReasignarDocenteRequest,
   RegistroSolicitudRequest,
   UpdateSolicitudRequest,
-} from '../dto';
+} from '../dto/index.js';
 import {
   asignarRecursoFisicoSchema,
   cambiarEstadoSolicitudSchema,
   reasignarDocenteSchema,
   registroSolicitudSchema,
   updateSolicitudSchema,
-} from '../dto';
-import { authMiddleware } from '../middleware/auth';
-import { requireRoles } from '../middleware/roles';
-import { validate } from '../middleware/validate';
-import { eventoService } from '../services/evento.service';
-import { solicitudService } from '../services/solicitud.service';
-import type { AppEnv } from '../types/context';
-import { parseId } from '../utils/http-error';
+} from '../dto/index.js';
+import { authMiddleware } from '../middleware/auth.js';
+import { requireRoles } from '../middleware/roles.js';
+import { validate } from '../middleware/validate.js';
+import { eventoService } from '../services/evento.service.js';
+import { solicitudService } from '../services/solicitud.service.js';
+import type { AppEnv } from '../types/context.js';
+import { parseId } from '../utils/http-error.js';
 
 export const solicitudController = new Hono<AppEnv>();
 

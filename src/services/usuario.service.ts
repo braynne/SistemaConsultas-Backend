@@ -1,10 +1,10 @@
-import type { RegistroUsuarioRequest, UpdateUsuarioRequest } from '../dto';
-import { toUsuarioResponse } from '../mappers';
-import { authService } from './auth.service';
-import { programaRepository } from '../repositories/catalog.repository';
-import { usuarioRepository } from '../repositories/usuario.repository';
-import type { UsuarioRow } from '../db/schema';
-import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/http-error';
+import type { RegistroUsuarioRequest, UpdateUsuarioRequest } from '../dto/index.js';
+import { toUsuarioResponse } from '../mappers/index.js';
+import { authService } from './auth.service.js';
+import { programaRepository } from '../repositories/catalog.repository.js';
+import { usuarioRepository } from '../repositories/usuario.repository.js';
+import type { UsuarioRow } from '../db/schema.js';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/http-error.js';
 
 export const usuarioService = {
   async crearUsuario(request: RegistroUsuarioRequest) {

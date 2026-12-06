@@ -1,21 +1,21 @@
-import { comparePassword, hashPassword } from '../config/password';
-import { generarToken } from '../config/jwt';
-import type { UsuarioRow } from '../db/schema';
+import { comparePassword, hashPassword } from '../config/password.js';
+import { generarToken } from '../config/jwt.js';
+import type { UsuarioRow } from '../db/schema.js';
 import type {
   ForgotPasswordRequest,
   LoginRequest,
   RegistroPublicoRequest,
   RegistroUsuarioRequest,
   ResetPasswordRequest,
-} from '../dto';
-import { Rol } from '../types/enums';
-import { toUsuarioResponse } from '../mappers';
-import { programaRepository } from '../repositories/catalog.repository';
-import { passwordResetTokenRepository } from '../repositories/password-reset-token.repository';
-import { usuarioRepository } from '../repositories/usuario.repository';
-import { addMinutesTimestamp, nowTimestamp } from '../utils/date';
-import { BadRequestError, NotFoundError, UnauthorizedError } from '../utils/http-error';
-import { emailService } from './email.service';
+} from '../dto/index.js';
+import { Rol } from '../types/enums.js';
+import { toUsuarioResponse } from '../mappers/index.js';
+import { programaRepository } from '../repositories/catalog.repository.js';
+import { passwordResetTokenRepository } from '../repositories/password-reset-token.repository.js';
+import { usuarioRepository } from '../repositories/usuario.repository.js';
+import { addMinutesTimestamp, nowTimestamp } from '../utils/date.js';
+import { BadRequestError, NotFoundError, UnauthorizedError } from '../utils/http-error.js';
+import { emailService } from './email.service.js';
 
 export const authService = {
   /**

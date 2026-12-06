@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import type { RegistroModuloRequest, UpdateModuloRequest } from '../dto';
-import { registroModuloSchema, updateModuloSchema } from '../dto';
-import { authMiddleware } from '../middleware/auth';
-import { requireRoles } from '../middleware/roles';
-import { validate } from '../middleware/validate';
-import { moduloService } from '../services/modulo.service';
-import type { AppEnv } from '../types/context';
-import { parseId } from '../utils/http-error';
+import type { RegistroModuloRequest, UpdateModuloRequest } from '../dto/index.js';
+import { registroModuloSchema, updateModuloSchema } from '../dto/index.js';
+import { authMiddleware } from '../middleware/auth.js';
+import { requireRoles } from '../middleware/roles.js';
+import { validate } from '../middleware/validate.js';
+import { moduloService } from '../services/modulo.service.js';
+import type { AppEnv } from '../types/context.js';
+import { parseId } from '../utils/http-error.js';
 
 export const moduloController = new Hono<AppEnv>();
 
