@@ -40,6 +40,15 @@ export const solicitudRepository = {
     return rows[0] ?? null;
   },
 
+  async findByNumeroConsulta(numeroConsulta: string) {
+    const rows = await db
+      .select()
+      .from(solicitudesConsultas)
+      .where(eq(solicitudesConsultas.numeroConsulta, numeroConsulta))
+      .limit(1);
+    return rows[0] ?? null;
+  },
+
   findAll() {
     return baseQuery();
   },

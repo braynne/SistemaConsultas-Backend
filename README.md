@@ -218,13 +218,24 @@ Se implementa con un middleware global `app.onError` que traduce las excepciones
 
 ## 11. Notas sobre Neon / Drizzle
 
-- El driver `neon-http` no soporta transacciones interactivas. Las operaciones se ejecutan de forma secuencial; si en el futuro se requieren transacciones, se puede cambiar al driver WebSocket de Neon.
-- Los timestamps se almacenan como `timestamp` sin zona horaria y se serializan en formato ISO (`YYYY-MM-DDTHH:mm:ss`) para mantener el contrato original.
+- El driver `neon-http` no soporta transacciones interactivas. Las operaciones se ejecutan de forma secuencial; si en el futuro se requieren transacciones, se puede cambiar al driver WebSocket de Neon. Como consecuencia, si falla una notificación o un evento después de guardar un cambio, no hay rollback automático. Cuando es posible, las validaciones y autorizaciones se ejecutan antes de escribir.
+- Los timestamps se almacenan como `timestamp` sin zona horaria y se serializan en formato ISO (`YYYY-MM-DDTHH:mm:ss`) para mantener el contrato original. Se usa la hora local del servidor (`America/Bogota`), igual que `LocalDateTime.now()` en el backend original.
 - Las migraciones generadas se versionan en `drizzle/`.
 
 ---
 
-## 12. Git
+## 12. Diferencias intencionales con el backend original
+
+- **Autenticación de solicitudes:** `POST /solicitudes-consultas` (y las subrutas `PUT`/`PATCH`) exigen JWT. En el original la colección estaba en `permitAll` y una llamada anónima terminaba en error interno; aquí responde `401` con el formato de error del proyecto.
+- **Validación uniforme:** se aplican los esquemas Zod a todos los endpoints, incluidos `forgot-password`, `reset-password` y las solicitudes, donde el original no tenía `@Valid`. Los mensajes se tomaron de las anotaciones originales; donde el original no validaba, se añadió una validación coherente.
+- **Respuestas 401:** token ausente o inválido responde `401` JSON uniforme en lugar del entry point por defecto de Spring Security.
+- **Endpoints extra:** `GET /` (texto de salud), `GET /solicitudes-consultas/mis-solicitudes` y `GET /solicitudes-consultas/{id}/eventos`.
+- **CORS:** se refleja el `Origin` y, en preflight, el método y las cabeceras solicitadas, manteniendo `allowCredentials`. No se envían `Access-Control-Max-Age` ni `Access-Control-Expose-Headers`, igual que la configuración original.
+- **Timestamps de error:** se emiten con precisión de segundos (`YYYY-MM-DDTHH:mm:ss`).
+
+---
+
+## 13. Git
 
 El repositorio se inicializó con rama `main` y remoto:
 

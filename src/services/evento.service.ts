@@ -3,7 +3,7 @@ import { toEventoResponse, type SolicitudExpandida } from '../mappers';
 import { eventoRepository } from '../repositories/evento.repository';
 import { solicitudRepository } from '../repositories/solicitud.repository';
 import type { EstadoSolicitud, TipoEvento } from '../types/enums';
-import { nowTimestamp } from '../utils/date';
+import { nowTimestamp, toLocalTimeString } from '../utils/date';
 import { BadRequestError, NotFoundError } from '../utils/http-error';
 
 async function registrarEvento(
@@ -42,7 +42,7 @@ function obtenerContenidoDescripcion(solicitud: SolicitudExpandida, usuario: Usu
     case 'EN_PROCESO':
       return `EL docente ${nombre} cambió el estado de la solicitud a EN_PROCESO..`;
     case 'RESUELTA':
-      return `El docente ${nombre} cambió el estado de la consulta a RESUELTA.`;
+      return `El docente ${nombre} cambió el estado de la consulta a RESUELTA. `;
     case 'CANCELADA':
       return `${nombre} ha cancelado la solicitud de consulta.`;
     case 'RECHAZADA':
@@ -75,7 +75,7 @@ export const eventoService = {
       solicitud.solicitud.id,
       usuario,
       'CAMBIO_AGENDAMIENTO',
-      `${usuario.nombre} ${usuario.apellido} reprogramó la consulta para el ${solicitud.solicitud.fechaConsulta} a las ${solicitud.solicitud.horaConsulta}.`,
+      `${usuario.nombre} ${usuario.apellido} reprogramó la consulta para el ${solicitud.solicitud.fechaConsulta} a las ${toLocalTimeString(solicitud.solicitud.horaConsulta)}.`,
     );
   },
 
@@ -97,7 +97,7 @@ export const eventoService = {
       solicitud.solicitud.id,
       usuario,
       'REASIGNACION_DOCENTE',
-      `${usuario.nombre} ${usuario.apellido} le reasignó la consulta al docente: ${solicitud.docente.nombre} ${solicitud.docente.apellido}.`,
+      `${usuario.nombre} ${usuario.apellido} le reasignó la consulta al docente: \n${solicitud.docente.nombre} ${solicitud.docente.apellido}.`,
     );
   },
 

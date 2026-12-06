@@ -8,6 +8,13 @@
       "when": 1796516678365,
       "tag": "0000_old_dormammu",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796517461487,
+      "tag": "0001_clever_gunslinger",
+      "breakpoints": true
     }
   ]
 }

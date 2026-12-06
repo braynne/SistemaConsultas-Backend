@@ -35,7 +35,7 @@ export class NotFoundError extends HttpError {
 
 export function parseId(value: string | undefined): number {
   const id = Number(value);
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isInteger(id)) {
     throw new BadRequestError('El identificador no es válido.');
   }
   return id;

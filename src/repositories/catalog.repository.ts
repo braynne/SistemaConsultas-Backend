@@ -143,6 +143,13 @@ export const bloqueRepository = {
       .where(eq(bloques.activo, true));
   },
 
+  findAllBySedeActivo(sedeId: number) {
+    return db
+      .select()
+      .from(bloques)
+      .where(and(eq(bloques.sedeId, sedeId), eq(bloques.activo, true)));
+  },
+
   async findByIdActivoConSede(id: number) {
     const rows = await db
       .select({ bloque: bloques, sede: sedes })

@@ -7,7 +7,7 @@ import {
 import { notificacionRepository } from '../repositories/notificacion.repository';
 import { usuarioRepository } from '../repositories/usuario.repository';
 import type { EstadoSolicitud, TipoNotificacion } from '../types/enums';
-import { nowTimestamp } from '../utils/date';
+import { nowTimestamp, toLocalTimeString } from '../utils/date';
 import { BadRequestError, NotFoundError } from '../utils/http-error';
 import { emailService } from './email.service';
 
@@ -68,7 +68,7 @@ function obtenerContenidoNotificacion(
 ): { titulo: string; mensaje: string } {
   const numero = solicitud.solicitud.numeroConsulta;
   const fecha = solicitud.solicitud.fechaConsulta;
-  const hora = solicitud.solicitud.horaConsulta;
+  const hora = toLocalTimeString(solicitud.solicitud.horaConsulta);
 
   switch (solicitud.solicitud.estado) {
     case 'EN_PROCESO':
@@ -125,7 +125,7 @@ export const notificacionService = {
       'CAMBIO_AGENDAMIENTO',
       solicitud.solicitud.id,
       'Cambio en la agenda de tu consulta',
-      `La consulta ${solicitud.solicitud.numeroConsulta} ha sido reprogramada para el ${solicitud.solicitud.fechaConsulta} a las ${solicitud.solicitud.horaConsulta}. \nMotivo: ${motivo}`,
+      `La consulta ${solicitud.solicitud.numeroConsulta} ha sido reprogramada para el ${solicitud.solicitud.fechaConsulta} a las ${toLocalTimeString(solicitud.solicitud.horaConsulta)}. \nMotivo: ${motivo}`,
     );
   },
 

@@ -239,11 +239,11 @@ export const solicitudService = {
     const solicitud = await obtenerSolicitud(id);
     validarCambioEstado(solicitud.solicitud.estado, request.estado);
     validarMotivo(request.estado, request.motivo);
+    const destinatario = obtenerDestinatario(solicitud, usuarioActual);
 
     await solicitudRepository.update(id, { estado: request.estado });
 
     const actualizada = await obtenerSolicitud(id);
-    const destinatario = obtenerDestinatario(actualizada, usuarioActual);
 
     await notificacionService.notificarCambioEstado(
       actualizada,

@@ -1,20 +1,8 @@
 import { createMiddleware } from 'hono/factory';
-import { jwtVerify } from 'jose';
-import { env } from '../config/env';
+import { verificarToken } from '../config/jwt';
 import { usuarioRepository } from '../repositories/usuario.repository';
-import type { AppEnv, Usuario } from '../types/context';
+import type { AppEnv } from '../types/context';
 import { UnauthorizedError } from '../utils/http-error';
-
-const secret = new TextEncoder().encode(env.JWT_SECRET);
-
-async function resolverUsuario(token: string): Promise<Usuario | null> {
-  const { payload } = await jwtVerify(token, secret);
-  const correo = payload.sub;
-  if (!correo) {
-    return null;
-  }
-  return usuarioRepository.findByCorreoActivo(correo);
-}
 
 export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
   const header = c.req.header('Authorization');
@@ -23,16 +11,18 @@ export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
     throw new UnauthorizedError('No autenticado.');
   }
 
-  try {
-    const usuario = await resolverUsuario(header.slice(7));
-    if (!usuario) {
-      throw new Error('Usuario no encontrado');
-    }
-    c.set('user', usuario);
-    c.set('correo', usuario.correo);
-  } catch {
+  const correo = await verificarToken(header.slice(7));
+  if (!correo) {
     throw new UnauthorizedError('Token inválido o expirado.');
   }
+
+  const usuario = await usuarioRepository.findByCorreoActivo(correo);
+  if (!usuario) {
+    throw new UnauthorizedError('Usuario no encontrado.');
+  }
+
+  c.set('user', usuario);
+  c.set('correo', usuario.correo);
 
   await next();
 });
@@ -41,14 +31,13 @@ export const optionalAuthMiddleware = createMiddleware<AppEnv>(async (c, next) =
   const header = c.req.header('Authorization');
 
   if (header && header.startsWith('Bearer ')) {
-    try {
-      const usuario = await resolverUsuario(header.slice(7));
+    const correo = await verificarToken(header.slice(7));
+    if (correo) {
+      const usuario = await usuarioRepository.findByCorreoActivo(correo);
       if (usuario) {
         c.set('user', usuario);
         c.set('correo', usuario.correo);
       }
-    } catch {
-      // Token inválido en ruta pública: se ignora y continúa sin usuario.
     }
   }
 

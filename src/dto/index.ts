@@ -7,9 +7,10 @@ import {
 } from '../types/enums';
 
 function requiredText(requiredMessage: string, max?: number, maxMessage?: string) {
-  let schema = z
-    .string({ required_error: requiredMessage, invalid_type_error: requiredMessage })
-    .min(1, requiredMessage);
+  let schema = z.string({
+    required_error: requiredMessage,
+    invalid_type_error: requiredMessage,
+  });
   if (max !== undefined) {
     schema = schema.max(max, maxMessage ?? requiredMessage);
   }
@@ -21,14 +22,28 @@ const dateString = z
     required_error: 'La fecha de consulta es obligatoria',
     invalid_type_error: 'La fecha de consulta es obligatoria',
   })
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha debe tener el formato YYYY-MM-DD');
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha debe tener el formato YYYY-MM-DD')
+  .refine((value) => {
+    const fecha = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(fecha.getTime()) && fecha.toISOString().slice(0, 10) === value;
+  }, 'La fecha no es válida');
 
 const timeString = z
   .string({
     required_error: 'La hora de consulta es obligatoria',
     invalid_type_error: 'La hora de consulta es obligatoria',
   })
-  .regex(/^\d{2}:\d{2}(:\d{2})?$/, 'La hora debe tener el formato HH:mm o HH:mm:ss');
+  .regex(/^\d{2}:\d{2}(:\d{2})?$/, 'La hora debe tener el formato HH:mm o HH:mm:ss')
+  .refine((value) => {
+    const [horas, minutos, segundos] = value.split(':').map(Number);
+    return (
+      horas >= 0 &&
+      horas <= 23 &&
+      minutos >= 0 &&
+      minutos <= 59 &&
+      (segundos === undefined || (segundos >= 0 && segundos <= 59))
+    );
+  }, 'La hora no es válida');
 
 const email = z
   .string({ required_error: 'El correo es obligatorio', invalid_type_error: 'El correo es obligatorio' })
@@ -51,6 +66,21 @@ function requiredId(message: string) {
   return z
     .number({ required_error: message, invalid_type_error: 'Debe ser un número entero' })
     .int('Debe ser un número entero');
+}
+
+function requiredEnum<T extends readonly [string, ...string[]]>(
+  values: T,
+  requiredMessage: string,
+  invalidMessage: string,
+) {
+  return z.enum(values, {
+    errorMap: (issue) => {
+      if (issue.code === 'invalid_type' && issue.received === 'undefined') {
+        return { message: requiredMessage };
+      }
+      return { message: invalidMessage };
+    },
+  });
 }
 
 /* ============================ AUTH ============================ */
@@ -105,10 +135,7 @@ export const registroUsuarioSchema = z.object({
     .min(1, 'La contraseña es obligatoria')
     .min(8, 'La contraseña debe tener entre 8 y 100 caracteres')
     .max(100, 'La contraseña debe tener entre 8 y 100 caracteres'),
-  rol: z.enum(ROLES, {
-    required_error: 'El rol es obligatorio',
-    invalid_type_error: 'El rol es obligatorio',
-  }),
+  rol: requiredEnum(ROLES, 'El rol es obligatorio', 'El rol no es válido'),
   programaId: idNumber.optional().nullable(),
 });
 
@@ -214,10 +241,11 @@ const recursoNombre = requiredText(
 
 export const registroRecursoFisicoSchema = z.object({
   nombre: recursoNombre,
-  tipo: z.enum(TIPOS_RECURSO_FISICO, {
-    required_error: 'El tipo es obligatorio',
-    invalid_type_error: 'El tipo no es válido',
-  }),
+  tipo: requiredEnum(
+    TIPOS_RECURSO_FISICO,
+    'El tipo es obligatorio',
+    'El tipo no es válido',
+  ),
   bloqueId: requiredId('El ID del bloque es obligatorio.'),
 });
 
@@ -232,10 +260,11 @@ export const updateRecursoFisicoSchema = z.object({
 /* ============================ SOLICITUD ============================ */
 
 export const registroSolicitudSchema = z.object({
-  prioridad: z.enum(PRIORIDADES_SOLICITUD, {
-    required_error: 'La prioridad es obligatoria',
-    invalid_type_error: 'La prioridad no es válida',
-  }),
+  prioridad: requiredEnum(
+    PRIORIDADES_SOLICITUD,
+    'La prioridad es obligatoria',
+    'La prioridad no es válida',
+  ),
   asunto: requiredText(
     'El asunto es obligatorio.',
     100,
@@ -249,10 +278,11 @@ export const registroSolicitudSchema = z.object({
 });
 
 export const updateSolicitudSchema = z.object({
-  prioridad: z.enum(PRIORIDADES_SOLICITUD, {
-    required_error: 'La prioridad es obligatoria',
-    invalid_type_error: 'La prioridad no es válida',
-  }),
+  prioridad: requiredEnum(
+    PRIORIDADES_SOLICITUD,
+    'La prioridad es obligatoria',
+    'La prioridad no es válida',
+  ),
   asunto: requiredText(
     'El asunto es obligatorio.',
     100,
@@ -270,10 +300,11 @@ export const asignarRecursoFisicoSchema = z.object({
 });
 
 export const cambiarEstadoSolicitudSchema = z.object({
-  estado: z.enum(ESTADOS_SOLICITUD, {
-    required_error: 'El estado es obligatorio',
-    invalid_type_error: 'El estado no es válido',
-  }),
+  estado: requiredEnum(
+    ESTADOS_SOLICITUD,
+    'El estado es obligatorio',
+    'El estado no es válido',
+  ),
   motivo: z.string().optional().nullable(),
 });
 
