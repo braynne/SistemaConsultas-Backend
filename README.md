@@ -32,14 +32,14 @@ Copia el archivo de ejemplo y completa los valores:
 cp .env.example .env
 ```
 
-| Variable | Descripción |
-|---|---|
-| `PORT` | Puerto HTTP del servidor (por defecto `8080`). Solo para desarrollo local. |
-| `DATABASE_URL` | Cadena de conexión de PostgreSQL (`postgresql://usuario:password@host:5432/dbname?sslmode=require`). |
-| `PG_POOL_MAX` | Conexiones máximas del pool de PostgreSQL por instancia (por defecto `5`). |
-| `JWT_SECRET` | Secreto para firmar los JWT. Usa una cadena larga y aleatoria. |
-| `JWT_EXPIRATION_MINUTES` | Vigencia del token en minutos (por defecto `30`). |
-| `CORS_ORIGIN` | Origen permitido (`*` replica el comportamiento original). |
+| Variable                 | Descripción                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `PORT`                   | Puerto HTTP del servidor (por defecto `8080`). Solo para desarrollo local.                           |
+| `DATABASE_URL`           | Cadena de conexión de PostgreSQL (`postgresql://usuario:password@host:5432/dbname?sslmode=require`). |
+| `PG_POOL_MAX`            | Conexiones máximas del pool de PostgreSQL por instancia (por defecto `5`).                           |
+| `JWT_SECRET`             | Secreto para firmar los JWT. Usa una cadena larga y aleatoria.                                       |
+| `JWT_EXPIRATION_MINUTES` | Vigencia del token en minutos (por defecto `30`).                                                    |
+| `CORS_ORIGIN`            | Origen permitido (`*` replica el comportamiento original).                                           |
 
 ---
 
@@ -48,37 +48,37 @@ cp .env.example .env
 1. Crea un proyecto/base de datos en PostgreSQL (por ejemplo Neon) y copia su **Connection String** en `DATABASE_URL`.
 2. Genera el SQL de migración a partir del esquema Drizzle:
 
-   ```bash
-   npm run db:generate
-   ```
+    ```bash
+    npm run db:generate
+    ```
 
-   Esto crea los archivos en `drizzle/`.
+    Esto crea los archivos en `drizzle/`.
 
 3. Aplica la migración a la base de datos:
 
-   ```bash
-   npm run db:migrate
-   ```
+    ```bash
+    npm run db:migrate
+    ```
 
-   Alternativa rápida para desarrollo (sincroniza el esquema sin generar migraciones):
+    Alternativa rápida para desarrollo (sincroniza el esquema sin generar migraciones):
 
-   ```bash
-   npm run db:push
-   ```
+    ```bash
+    npm run db:push
+    ```
 
 4. (Opcional) Explora la base de datos con Drizzle Studio:
 
-   ```bash
-   npm run db:studio
-   ```
+    ```bash
+    npm run db:studio
+    ```
 
 5. (Opcional) Crea el usuario administrador inicial:
 
-   ```bash
-   npm run db:seed
-   ```
+    ```bash
+    npm run db:seed
+    ```
 
-   El seed crea el administrador (`admin@test.com` / `Admin1234`) si no existe. Cambiar las credenciales antes de cualquier despliegue real.
+    El seed crea el administrador (`admin@test.com` / `Admin1234`) si no existe. Cambiar las credenciales antes de cualquier despliegue real.
 
 ---
 
@@ -138,36 +138,36 @@ sistemaconsultas-hono/
 
 ### Autenticación (`/auth`)
 
-| Método | Ruta | Código | Descripción |
-|---|---|---|---|
-| POST | `/auth/register` | 201 | Registra un usuario **público** con rol `ESTUDIANTE`. No acepta rol arbitrario. |
-| POST | `/auth/login` | 200 | Autentica y devuelve JWT. |
-| POST | `/auth/forgot-password` | 200 | Genera token de recuperación. |
-| POST | `/auth/reset-password` | 200 | Restablece la contraseña. |
+| Método | Ruta                    | Código | Descripción                                                                     |
+| ------ | ----------------------- | ------ | ------------------------------------------------------------------------------- |
+| POST   | `/auth/register`        | 201    | Registra un usuario **público** con rol `ESTUDIANTE`. No acepta rol arbitrario. |
+| POST   | `/auth/login`           | 200    | Autentica y devuelve JWT.                                                       |
+| POST   | `/auth/forgot-password` | 200    | Genera token de recuperación.                                                   |
+| POST   | `/auth/reset-password`  | 200    | Restablece la contraseña.                                                       |
 
 ### Usuarios (`/usuarios`)
 
-| Método | Ruta | Código | Descripción |
-|---|---|---|---|
-| POST | `/usuarios` | 201 | Crea un usuario con el rol indicado (solo `ADMINISTRADOR`). |
-| GET | `/usuarios` | 200 | Lista usuarios activos con su programa. El `ADMINISTRADOR` recibe todos; el resto de usuarios autenticados recibe solo los docentes (para la disponibilidad). |
-| GET | `/usuarios/{id}` | 200 | Obtiene un usuario. El `ADMINISTRADOR` accede a cualquier usuario; un usuario autenticado accede al propio. |
-| PUT | `/usuarios/{id}` | 200 | Actualiza usuario (solo `ADMINISTRADOR`). |
-| DELETE | `/usuarios/{id}` | 204 | Desactiva usuario (solo `ADMINISTRADOR`). |
+| Método | Ruta             | Código | Descripción                                                                                                                                                   |
+| ------ | ---------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/usuarios`      | 201    | Crea un usuario con el rol indicado (solo `ADMINISTRADOR`).                                                                                                   |
+| GET    | `/usuarios`      | 200    | Lista usuarios activos con su programa. El `ADMINISTRADOR` recibe todos; el resto de usuarios autenticados recibe solo los docentes (para la disponibilidad). |
+| GET    | `/usuarios/{id}` | 200    | Obtiene un usuario. El `ADMINISTRADOR` accede a cualquier usuario; un usuario autenticado accede al propio.                                                   |
+| PUT    | `/usuarios/{id}` | 200    | Actualiza usuario (solo `ADMINISTRADOR`).                                                                                                                     |
+| DELETE | `/usuarios/{id}` | 204    | Desactiva usuario (solo `ADMINISTRADOR`).                                                                                                                     |
 
 ### Recursos
 
-| Modulo | Endpoints |
-|---|---|
-| Programas | `GET /programas` (publico), `GET /programas/{id}`, `POST /programas`, `PUT /programas/{id}`, `DELETE /programas/{id}` |
-| Modulos | `GET /modulos`, `GET /modulos/{id}`, `POST /modulos`, `PUT /modulos/{id}`, `DELETE /modulos/{id}` |
-| Sedes | `GET /sedes`, `GET /sedes/{id}`, `POST /sedes`, `PUT /sedes/{id}`, `DELETE /sedes/{id}` |
-| Bloques | `GET /bloques`, `GET /bloques/{id}`, `POST /bloques`, `PUT /bloques/{id}`, `DELETE /bloques/{id}` |
-| Recursos fisicos | `GET /recursos-fisicos`, `GET /recursos-fisicos/{id}`, `POST /recursos-fisicos`, `PUT /recursos-fisicos/{id}`, `DELETE /recursos-fisicos/{id}` |
-| Solicitudes | `GET /solicitudes-consultas`, `GET /solicitudes-consultas/{id}`, `POST /solicitudes-consultas`, `PUT /solicitudes-consultas/{id}`, `PATCH /solicitudes-consultas/{id}/recurso-fisico`, `PATCH /solicitudes-consultas/{id}/estado`, `PATCH /solicitudes-consultas/{id}/docente` |
-| Solicitudes (extra) | `GET /solicitudes-consultas/mis-solicitudes`, `GET /solicitudes-consultas/{id}/eventos` |
-| Comentarios | `POST /comentarios`, `GET /comentarios/{id}`, `GET /comentarios/solicitud/{solicitudId}`, `PUT /comentarios/{id}` |
-| Notificaciones | `GET /notificaciones`, `GET /notificaciones/no-leidas/count`, `PATCH /notificaciones/{id}/leer` |
+| Modulo              | Endpoints                                                                                                                                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Programas           | `GET /programas` (publico), `GET /programas/{id}`, `POST /programas`, `PUT /programas/{id}`, `DELETE /programas/{id}`                                                                                                                                                          |
+| Modulos             | `GET /modulos`, `GET /modulos/{id}`, `POST /modulos`, `PUT /modulos/{id}`, `DELETE /modulos/{id}`                                                                                                                                                                              |
+| Sedes               | `GET /sedes`, `GET /sedes/{id}`, `POST /sedes`, `PUT /sedes/{id}`, `DELETE /sedes/{id}`                                                                                                                                                                                        |
+| Bloques             | `GET /bloques`, `GET /bloques/{id}`, `POST /bloques`, `PUT /bloques/{id}`, `DELETE /bloques/{id}`                                                                                                                                                                              |
+| Recursos fisicos    | `GET /recursos-fisicos`, `GET /recursos-fisicos/{id}`, `POST /recursos-fisicos`, `PUT /recursos-fisicos/{id}`, `DELETE /recursos-fisicos/{id}`                                                                                                                                 |
+| Solicitudes         | `GET /solicitudes-consultas`, `GET /solicitudes-consultas/{id}`, `POST /solicitudes-consultas`, `PUT /solicitudes-consultas/{id}`, `PATCH /solicitudes-consultas/{id}/recurso-fisico`, `PATCH /solicitudes-consultas/{id}/estado`, `PATCH /solicitudes-consultas/{id}/docente` |
+| Solicitudes (extra) | `GET /solicitudes-consultas/mis-solicitudes`, `GET /solicitudes-consultas/{id}/eventos`                                                                                                                                                                                        |
+| Comentarios         | `POST /comentarios`, `GET /comentarios/{id}`, `GET /comentarios/solicitud/{solicitudId}`, `PUT /comentarios/{id}`                                                                                                                                                              |
+| Notificaciones      | `GET /notificaciones`, `GET /notificaciones/no-leidas/count`, `PATCH /notificaciones/{id}/leer`                                                                                                                                                                                |
 
 > Autenticacion: todos los endpoints protegidos exigen JWT (`Authorization: Bearer <JWT>`), salvo los indicados como publicos.
 
@@ -188,22 +188,22 @@ sistemaconsultas-hono/
 
 - Envía el token en cada peticion protegida:
 
-  ```http
-  Authorization: Bearer <JWT>
-  ```
+    ```http
+    Authorization: Bearer <JWT>
+    ```
 
 - El login responde con:
 
-  ```json
-  {
-    "token": "eyJ...",
-    "id_usuario": 1,
-    "correo": "usuario@correo.com",
-    "nombre": "Nombre Apellido",
-    "rol": "ESTUDIANTE",
-    "tipo": "Bearer"
-  }
-  ```
+    ```json
+    {
+    	"token": "eyJ...",
+    	"id_usuario": 1,
+    	"correo": "usuario@correo.com",
+    	"nombre": "Nombre Apellido",
+    	"rol": "ESTUDIANTE",
+    	"tipo": "Bearer"
+    }
+    ```
 
 - Contraseñas almacenadas con **BCrypt**.
 - Tokens de recuperacion de un solo uso con vigencia de **30 minutos`.
@@ -216,13 +216,13 @@ Todas las respuestas de error conservan el formato original:
 
 ```json
 {
-  "timestamp": "2026-07-29T14:00:00",
-  "status": 400,
-  "error": "Bad Request",
-  "message": "Error de validacion.",
-  "errors": {
-    "correo": "El correo es obligatorio"
-  }
+	"timestamp": "2026-07-29T14:00:00",
+	"status": 400,
+	"error": "Bad Request",
+	"message": "Error de validacion.",
+	"errors": {
+		"correo": "El correo es obligatorio"
+	}
 }
 ```
 
@@ -237,8 +237,8 @@ Se implementa con un middleware global `app.onError` que traduce las excepciones
 - `numeroConsulta` con formato `SC-AAAA-NNNNNN`.
 - El estudiante se obtiene del JWT; el docente debe tener rol `DOCENTE`.
 - Transiciones de estado validas:
-  - `PENDIENTE → EN_PROCESO | RECHAZADA | CANCELADA`
-  - `EN_PROCESO → RESUELTA | CANCELADA`
+    - `PENDIENTE → EN_PROCESO | RECHAZADA | CANCELADA`
+    - `EN_PROCESO → RESUELTA | CANCELADA`
 - Motivo obligatorio al rechazar/cancelar y al reprogramar fecha/hora.
 - Comentarios solo entre participantes y solo cuando la solicitud esta `EN_PROCESO`.
 - Cada accion relevante registra un `EventoSolicitud` y genera notificaciones.
@@ -275,11 +275,11 @@ El backend se puede desplegar en **Vercel** con el plan **Hobby** (gratuito) sin
 - La entrypoint `src/index.ts` exporta la app por defecto, que es lo que Vercel detecta automaticamente para proyectos Hono.
 - Las variables de entorno se configuran en el dashboard de Vercel (o via `vercel.json`):
 
-  - `DATABASE_URL`
-  - `JWT_SECRET`
-  - `JWT_EXPIRATION_MINUTES`
-  - `CORS_ORIGIN`
-  - `PG_POOL_MAX`
+    - `DATABASE_URL`
+    - `JWT_SECRET`
+    - `JWT_EXPIRATION_MINUTES`
+    - `CORS_ORIGIN`
+    - `PG_POOL_MAX`
 
 - Las migraciones y el seed se ejecutan desde la maquina local (`npm run db:migrate`, `npm run db:seed`), nunca dentro de la funcion.
 
