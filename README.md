@@ -78,7 +78,7 @@ cp .env.example .env
     npm run db:seed
     ```
 
-    El seed crea el administrador (`admin@test.com` / `Admin1234`) si no existe. Cambiar las credenciales antes de cualquier despliegue real.
+    El seed crea el administrador (`david@example.com` / `Password12345`) si no existe. Cambiar las credenciales antes de cualquier despliegue real.
 
 ---
 
